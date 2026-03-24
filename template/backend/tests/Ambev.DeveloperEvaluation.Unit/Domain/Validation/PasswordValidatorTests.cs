@@ -1,5 +1,5 @@
 using Ambev.DeveloperEvaluation.Domain.Validation;
-using Ambev.DeveloperEvaluation.Unit.Domain.Entities.TestData;
+using AutoFixture;
 using FluentValidation.TestHelper;
 using Xunit;
 
@@ -12,10 +12,12 @@ namespace Ambev.DeveloperEvaluation.Unit.Domain.Validation;
 public class PasswordValidatorTests
 {
     private readonly PasswordValidator _validator;
+    private readonly Fixture _fixture;
 
     public PasswordValidatorTests()
     {
         _validator = new PasswordValidator();
+        _fixture = new Fixture();
     }
 
     /// <summary>
@@ -25,7 +27,7 @@ public class PasswordValidatorTests
     public void Given_ValidPassword_When_Validated_Then_ShouldNotHaveErrors()
     {
         // Arrange
-        var password = UserTestData.GenerateValidPassword();
+        var password = "ValidPass123!";
 
         // Act
         var result = _validator.TestValidate(password);

@@ -1,5 +1,5 @@
 using Ambev.DeveloperEvaluation.Domain.Validation;
-using Ambev.DeveloperEvaluation.Unit.Domain.Entities.TestData;
+using AutoFixture;
 using FluentValidation.TestHelper;
 using Xunit;
 
@@ -12,10 +12,12 @@ namespace Ambev.DeveloperEvaluation.Unit.Domain.Validation;
 public class EmailValidatorTests
 {
     private readonly EmailValidator _validator;
+    private readonly Fixture _fixture;
 
     public EmailValidatorTests()
     {
         _validator = new EmailValidator();
+        _fixture = new Fixture();
     }
 
     /// <summary>
@@ -25,7 +27,7 @@ public class EmailValidatorTests
     public void Given_ValidEmailFormat_When_Validated_Then_ShouldNotHaveErrors()
     {
         // Arrange
-        var email = UserTestData.GenerateValidEmail();
+        var email = "valid@example.com";
 
         // Act
         var result = _validator.TestValidate(email);
