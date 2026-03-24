@@ -1,6 +1,7 @@
+using Ambev.DeveloperEvaluation.Domain.Entities;
 using Ambev.DeveloperEvaluation.Domain.Enums;
 using Ambev.DeveloperEvaluation.Domain.Validation;
-using Ambev.DeveloperEvaluation.Unit.Domain.Entities.TestData;
+using AutoFixture;
 using FluentValidation.TestHelper;
 using Xunit;
 
@@ -14,15 +15,27 @@ namespace Ambev.DeveloperEvaluation.Unit.Domain.Validation;
 public class UserValidatorTests
 {
     private readonly UserValidator _validator;
+    private readonly Fixture _fixture;
 
     public UserValidatorTests()
     {
         _validator = new UserValidator();
-    }
+        _fixture = new Fixture();
 
-    /// <summary>
-    /// Tests that validation passes when all user properties are valid.
-    /// This test verifies that a user with valid:
+        // Customize User with valid data that passes all validation rules
+        _fixture.Customize<User>(c => c
+            .FromFactory(() => new User
+            {
+                Id = Guid.NewGuid(),
+                Username = "validuser",
+                Email = "valid@example.com",
+                Password = "Valid@Password123",
+                Phone = "+5511999999999",
+                Status = UserStatus.Active,
+                Role = UserRole.Customer
+            })
+            .OmitAutoProperties());
+    }
     /// - Username (3-50 characters)
     /// - Password (meets complexity requirements)
     /// - Email (valid format)
@@ -35,7 +48,7 @@ public class UserValidatorTests
     public void Given_ValidUser_When_Validated_Then_ShouldNotHaveErrors()
     {
         // Arrange
-        var user = UserTestData.GenerateValidUser();
+        var user = _fixture.Create<User>();
 
         // Act
         var result = _validator.TestValidate(user);
@@ -59,7 +72,7 @@ public class UserValidatorTests
     public void Given_InvalidUsername_When_Validated_Then_ShouldHaveError(string username)
     {
         // Arrange
-        var user = UserTestData.GenerateValidUser();
+        var user = _fixture.Create<User>();
         user.Username = username;
 
         // Act
@@ -79,8 +92,8 @@ public class UserValidatorTests
     public void Given_UsernameLongerThanMaximum_When_Validated_Then_ShouldHaveError()
     {
         // Arrange
-        var user = UserTestData.GenerateValidUser();
-        user.Username = UserTestData.GenerateLongUsername();
+        var user = _fixture.Create<User>();
+        user.Username = new string('a', 51);
 
         // Act
         var result = _validator.TestValidate(user);
@@ -102,8 +115,8 @@ public class UserValidatorTests
     public void Given_InvalidEmail_When_Validated_Then_ShouldHaveError()
     {
         // Arrange
-        var user = UserTestData.GenerateValidUser();
-        user.Email = UserTestData.GenerateInvalidEmail();
+        var user = _fixture.Create<User>();
+        user.Email = "invalid-email";
 
         // Act
         var result = _validator.TestValidate(user);
@@ -127,8 +140,8 @@ public class UserValidatorTests
     public void Given_InvalidPassword_When_Validated_Then_ShouldHaveError()
     {
         // Arrange
-        var user = UserTestData.GenerateValidUser();
-        user.Password = UserTestData.GenerateInvalidPassword();
+        var user = _fixture.Create<User>();
+        user.Password = "weak";
 
         // Act
         var result = _validator.TestValidate(user);
@@ -150,8 +163,8 @@ public class UserValidatorTests
     public void Given_InvalidPhone_When_Validated_Then_ShouldHaveError()
     {
         // Arrange
-        var user = UserTestData.GenerateValidUser();
-        user.Phone = UserTestData.GenerateInvalidPhone();
+        var user = _fixture.Create<User>();
+        user.Phone = "invalid-phone";
 
         // Act
         var result = _validator.TestValidate(user);
@@ -172,7 +185,7 @@ public class UserValidatorTests
     public void Given_UnknownStatus_When_Validated_Then_ShouldHaveError()
     {
         // Arrange
-        var user = UserTestData.GenerateValidUser();
+        var user = _fixture.Create<User>();
         user.Status = UserStatus.Unknown;
 
         // Act
@@ -194,7 +207,7 @@ public class UserValidatorTests
     public void Given_NoneRole_When_Validated_Then_ShouldHaveError()
     {
         // Arrange
-        var user = UserTestData.GenerateValidUser();
+        var user = _fixture.Create<User>();
         user.Role = UserRole.None;
 
         // Act

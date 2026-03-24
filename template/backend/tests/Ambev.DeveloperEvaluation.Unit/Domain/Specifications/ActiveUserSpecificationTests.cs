@@ -1,6 +1,7 @@
+using Ambev.DeveloperEvaluation.Domain.Entities;
 using Ambev.DeveloperEvaluation.Domain.Enums;
 using Ambev.DeveloperEvaluation.Domain.Specifications;
-using Ambev.DeveloperEvaluation.Unit.Domain.Specifications.TestData;
+using AutoFixture;
 using FluentAssertions;
 using Xunit;
 
@@ -8,6 +9,12 @@ namespace Ambev.DeveloperEvaluation.Unit.Domain.Specifications
 {
     public class ActiveUserSpecificationTests
     {
+        private readonly Fixture _fixture;
+
+        public ActiveUserSpecificationTests()
+        {
+            _fixture = new Fixture();
+        }
         [Theory]
         [InlineData(UserStatus.Active, true)]
         [InlineData(UserStatus.Inactive, false)]
@@ -15,7 +22,8 @@ namespace Ambev.DeveloperEvaluation.Unit.Domain.Specifications
         public void IsSatisfiedBy_ShouldValidateUserStatus(UserStatus status, bool expectedResult)
         {
             // Arrange
-            var user = ActiveUserSpecificationTestData.GenerateUser(status);
+            var user = _fixture.Create<User>();
+            user.Status = status;
             var specification = new ActiveUserSpecification();
 
             // Act

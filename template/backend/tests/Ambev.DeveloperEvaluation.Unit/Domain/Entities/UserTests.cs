@@ -1,6 +1,7 @@
 using Ambev.DeveloperEvaluation.Domain.Entities;
 using Ambev.DeveloperEvaluation.Domain.Enums;
 using Ambev.DeveloperEvaluation.Unit.Domain.Entities.TestData;
+using AutoFixture;
 using Xunit;
 
 namespace Ambev.DeveloperEvaluation.Unit.Domain.Entities;
@@ -11,6 +12,27 @@ namespace Ambev.DeveloperEvaluation.Unit.Domain.Entities;
 /// </summary>
 public class UserTests
 {
+    private readonly Fixture _fixture;
+
+    public UserTests()
+    {
+        _fixture = new Fixture();
+
+        // Customize User with valid data that passes all validators
+        _fixture.Customize<User>(c => c
+            .FromFactory(() => new User
+            {
+                Id = Guid.NewGuid(),
+                Username = "validuser",
+                Email = "valid@example.com",
+                Password = "Valid@Password123",
+                Phone = "+5511999999999",
+                Status = UserStatus.Active,
+                Role = UserRole.Customer
+            })
+            .OmitAutoProperties());
+    }
+
     /// <summary>
     /// Tests that when a suspended user is activated, their status changes to Active.
     /// </summary>
@@ -18,7 +40,7 @@ public class UserTests
     public void Given_SuspendedUser_When_Activated_Then_StatusShouldBeActive()
     {
         // Arrange
-        var user = UserTestData.GenerateValidUser();
+        var user = _fixture.Create<User>();
         user.Status = UserStatus.Suspended;
 
         // Act
@@ -35,7 +57,7 @@ public class UserTests
     public void Given_ActiveUser_When_Suspended_Then_StatusShouldBeSuspended()
     {
         // Arrange
-        var user = UserTestData.GenerateValidUser();
+        var user = _fixture.Create<User>();
         user.Status = UserStatus.Active;
 
         // Act
@@ -52,7 +74,7 @@ public class UserTests
     public void Given_ValidUserData_When_Validated_Then_ShouldReturnValid()
     {
         // Arrange
-        var user = UserTestData.GenerateValidUser();
+        var user = _fixture.Create<User>();
 
         // Act
         var result = user.Validate();

@@ -1,3 +1,4 @@
+using Ambev.DeveloperEvaluation.Application.Users.DeleteUser;
 using AutoMapper;
 
 namespace Ambev.DeveloperEvaluation.WebApi.Features.Users.DeleteUser;
@@ -12,7 +13,8 @@ public class DeleteUserProfile : Profile
     /// </summary>
     public DeleteUserProfile()
     {
-        CreateMap<Guid, Application.Users.DeleteUser.DeleteUserCommand>()
-            .ConstructUsing(id => new Application.Users.DeleteUser.DeleteUserCommand(id));
+        CreateMap<Guid, DeleteUserCommand>()
+            .ConstructUsing(id => new DeleteUserCommand(id));
+        CreateMap<DeleteUserResponse, DeleteUserResponse>();
     }
 }
